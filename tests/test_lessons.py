@@ -92,13 +92,14 @@ def test_only_tutor_reports(client, school, role):
     assert r.status_code == 403
 
 
-def test_ledger_is_append_only_in_db(client, school, db):
+@pytest.mark.parametrize("statement", ["update ledger_entries set amount = 1000000", "delete from ledger_entries"])
+def test_ledger_is_append_only_in_db(client, school, db, statement):
     with psycopg.connect(db) as conn:
         with pytest.raises(psycopg.errors.RaiseException):
-            conn.execute("update ledger_entries set amount = 1000000")
+            conn.execute(statement)
 
 
-def test_tutor_lesson_contract_and_parent_ledger(client, school):
+def test_tutor_lesson_contract_and_parent_ledger(client, school, db):
     """SR-06: весь цикл занятия, включая вложенный объект в отчёте."""
     tutor = school["tutor_a"]
     sid = school["student_a"]
@@ -115,6 +116,11 @@ def test_tutor_lesson_contract_and_parent_ledger(client, school):
     assert ledger.status_code == 200
     assert [e["amount"] for e in ledger.json()["entries"]] == [5000, -2000]
     assert balance(client, school) == 3000
+    with psycopg.connect(db) as conn:
+        row = conn.execute(
+            "select reported_by, reported_at, price_snapshot from lessons where id = %s", (lid,)
+        ).fetchone()
+    assert str(row[0]) == school["ids"]["tutor_a"] and row[1] is not None and row[2] == 2000
     fields = {"id", "student_id", "tutor_id", "starts_at", "duration_min", "status", "reported_at"}
     for item in [created.json(), report.json()["lesson"], listing.json()[0]]:
         assert item["id"] == lid

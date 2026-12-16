@@ -34,6 +34,8 @@ jobs:
           docker compose exec -T db createdb -U checkbalance ek3test
           docker compose exec -T api python -m app.cli create-admin --login admin
           curl -fsS --retry 10 --retry-connrefused http://127.0.0.1:8000/health
+          docker compose exec -T api python -V > out/python.txt
+          docker compose exec -T api python -m pip freeze > out/runtime.txt
           docker compose exec -T db postgres --version > out/postgres.txt
       - name: PostgreSQL tests
         run: |
@@ -67,6 +69,7 @@ jobs:
           trivy fs --scanners vuln --format json /src > out/sca.json
           trivy image --input /api.tar --scanners vuln --format json > out/image.json
           trivy version > out/trivy.txt
+          docker image inspect -f '{{index .RepoDigests 0}}' postgres:16 ghcr.io/zaproxy/zaproxy:stable aquasec/trivy:0.77.0 > out/tools.txt
       - uses: actions/upload-artifact@v4
         if: '!cancelled()'
         with:

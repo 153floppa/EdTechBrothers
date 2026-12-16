@@ -28,9 +28,15 @@ def login(c: httpx.Client, name: str, password: str) -> dict:
     return {"Authorization": "Bearer " + r.json()["token"]}
 
 
+def check_headers(response: httpx.Response) -> None:
+    if (response.headers.get("x-content-type-options") != "nosniff"
+            or response.headers.get("cache-control") != "no-store"):
+        raise SystemExit(f"Missing response protection: {response.status_code}")
+
+
 def main() -> None:
     sfx = secrets.token_hex(3)
-    with httpx.Client(base_url=BASE, timeout=10) as c:
+    with httpx.Client(base_url=BASE, timeout=10, event_hooks={"response": [check_headers]}) as c:
         check(c.get("/health").json() == {"status": "ok", "db": "ok"}, "health")
         check(c.get("/students").status_code == 401, "no session -> 401")
         admin = login(c, os.environ.get("ADMIN_LOGIN", "admin"), os.environ["ADMIN_PASSWORD"])
@@ -79,6 +85,7 @@ def main() -> None:
 
         check(c.post("/auth/logout", headers=tutor).status_code == 204, "logout")
         check(c.get("/me", headers=tutor).status_code == 401, "token after logout -> 401")
+    print("OK   nosniff and no-store on all responses")
     print("SMOKE PASSED")
 
 
