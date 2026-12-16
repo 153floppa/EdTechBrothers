@@ -35,7 +35,6 @@ class LessonOut(StrictModel):
     starts_at: datetime
     duration_min: int
     status: str
-    price_snapshot: int | None
     reported_at: datetime | None
 
 
@@ -45,10 +44,9 @@ class ReportIn(StrictModel):
 
 class ReportOut(StrictModel):
     lesson: LessonOut
-    charged: int
 
 
-_LESSON_COLS = "l.id, l.student_id, l.tutor_id, l.starts_at, l.duration_min, l.status, l.price_snapshot, l.reported_at"
+_LESSON_COLS = "l.id, l.student_id, l.tutor_id, l.starts_at, l.duration_min, l.status, l.reported_at"
 
 
 @router.post("/lessons", response_model=LessonOut, status_code=201)
@@ -106,7 +104,7 @@ def report_lesson(
                and s.tutor_id = %(tutor)s
                and l.status = 'planned'
                and l.starts_at <= now()
-            returning {_LESSON_COLS}
+            returning {_LESSON_COLS}, l.price_snapshot
             """,
             {"status": body.status, "tutor": tutor.id, "charge": charge, "lesson": lesson_id},
         ).fetchone()
@@ -121,11 +119,11 @@ def report_lesson(
             if current["status"] != "planned":
                 raise HTTPException(status_code=409, detail="lesson already reported")
             raise HTTPException(status_code=422, detail="lesson has not started yet")
-        charged = row["price_snapshot"] if charge else 0
+        charged = row.pop("price_snapshot")
         if charged:
             conn.execute(
                 "insert into ledger_entries (student_id, kind, amount, lesson_id, created_by)"
                 " values (%s, 'lesson_charge', %s, %s, %s)",
                 (row["student_id"], -charged, lesson_id, tutor.id),
             )
-    return ReportOut(lesson=LessonOut(**row), charged=charged)
+    return ReportOut(lesson=LessonOut(**row))

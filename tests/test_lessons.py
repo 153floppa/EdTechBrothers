@@ -25,7 +25,7 @@ def balance(client, school) -> int:
 def test_report_charges_once_and_parent_sees_it(client, school):
     lesson = create_lesson(client, school, past(), duration=90)
     r = client.post(f"/lessons/{lesson}/report", headers=school["tutor_a"], json={"status": "done"})
-    assert r.status_code == 200 and r.json()["charged"] == 3000
+    assert r.status_code == 200 and r.json()["lesson"]["status"] == "done"
     assert balance(client, school) == 2000
 
     again = client.post(f"/lessons/{lesson}/report", headers=school["tutor_a"], json={"status": "done"})
@@ -39,7 +39,7 @@ def test_report_charges_once_and_parent_sees_it(client, school):
 def test_excused_absence_is_not_charged(client, school):
     lesson = create_lesson(client, school, past())
     r = client.post(f"/lessons/{lesson}/report", headers=school["tutor_a"], json={"status": "no_show_excused"})
-    assert r.status_code == 200 and r.json()["charged"] == 0
+    assert r.status_code == 200 and r.json()["lesson"]["status"] == "no_show_excused"
     assert balance(client, school) == 5000
 
 

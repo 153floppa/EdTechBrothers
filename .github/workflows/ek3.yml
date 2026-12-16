@@ -1,0 +1,80 @@
+name: CheckBalance EK3
+on:
+  push:
+    branches: [ek3]
+    paths-ignore: ['**/*.md', 'evidence/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Isolated configuration
+        run: |
+          mkdir out
+          git rev-parse HEAD > out/commit.txt
+          for key in POSTGRES_PASSWORD BOOTSTRAP_ADMIN_PASSWORD ZAP_KEY; do
+            value=$(openssl rand -hex 24)
+            echo "::add-mask::$value"
+            echo "$key=$value" >> "$GITHUB_ENV"
+          done
+          python -m pip install -r requirements-dev.txt bandit==1.9.4
+      - name: Build and start
+        run: |
+          docker compose up -d --build --wait
+          docker inspect -f '{{.Image}}' "$(docker compose ps -q api)" > out/image-id.txt
+          docker compose exec -T db createdb -U checkbalance ek3test
+          docker compose exec -T api python -m app.cli create-admin --login admin
+          curl -fsS --retry 10 --retry-connrefused http://127.0.0.1:8000/health
+          docker compose exec -T db postgres --version > out/postgres.txt
+      - name: PostgreSQL tests
+        run: |
+          set -o pipefail
+          export TEST_DATABASE_URL="postgresql://checkbalance:$POSTGRES_PASSWORD@127.0.0.1:5432/ek3test"
+          python -m pytest -vv --tb=short | tee out/tests.txt
+      - name: SAST
+        if: '!cancelled()'
+        run: bandit -r app scripts -f json -o out/bandit.json --exit-zero
+      - name: Passive DAST on synthetic smoke traffic
+        if: '!cancelled()'
+        run: |
+          set -eo pipefail
+          docker run -d --name passive --network host ghcr.io/zaproxy/zaproxy:stable zap.sh -daemon -host 127.0.0.1 -port 8090 -config api.key="$ZAP_KEY"
+          curl -fsS --retry 20 --retry-delay 3 --retry-connrefused -H "X-ZAP-API-Key: $ZAP_KEY" http://127.0.0.1:8090/JSON/core/view/version/
+          NO_PROXY='' HTTP_PROXY=http://127.0.0.1:8090 ADMIN_PASSWORD="$BOOTSTRAP_ADMIN_PASSWORD" python scripts/smoke.py | tee out/smoke.txt
+          python scripts/passive.py > out/zap.json
+      - name: Dependencies, secrets, image and SBOM
+        if: '!cancelled()'
+        run: |
+          set -eu
+          image=$(cat out/image-id.txt)
+          docker save "$image" -o "$RUNNER_TEMP/api.tar"
+          mkdir "$RUNNER_TEMP/src"
+          git archive HEAD -- app scripts tests migrations requirements.txt requirements-dev.txt .github Dockerfile compose.yaml .env.example | tar x -C "$RUNNER_TEMP/src"
+          trivy() {
+            docker run --rm -v "$RUNNER_TEMP/src:/src:ro" -v "$RUNNER_TEMP/api.tar:/api.tar:ro" -v trivy-cache:/root/.cache/ aquasec/trivy:0.77.0 "$@"
+          }
+          trivy fs --scanners secret --format json /src > out/secrets.json
+          trivy image --input /api.tar --format cyclonedx > out/sbom.json
+          trivy fs --scanners vuln --format json /src > out/sca.json
+          trivy image --input /api.tar --scanners vuln --format json > out/image.json
+          trivy version > out/trivy.txt
+      - uses: actions/upload-artifact@v4
+        if: '!cancelled()'
+        with:
+          name: ek3
+          path: out/
+          retention-days: 90
+      - name: Cleanup
+        if: always()
+        run: |
+          docker rm -f passive || true
+          docker compose down -v
