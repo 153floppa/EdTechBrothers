@@ -51,8 +51,17 @@ jobs:
           set -eo pipefail
           docker run -d --name passive --network host ghcr.io/zaproxy/zaproxy:stable zap.sh -daemon -host 127.0.0.1 -port 8090 -config api.key="$ZAP_KEY"
           curl -fsS --retry 20 --retry-delay 3 --retry-connrefused -H "X-ZAP-API-Key: $ZAP_KEY" http://127.0.0.1:8090/JSON/core/view/version/
+          # A ready management API does not guarantee the proxy can forward traffic yet.
+          curl -fsS http://127.0.0.1:8000/health
+          for i in {1..20}; do
+            if curl -fsS --max-time 5 --noproxy "" -x http://127.0.0.1:8090 http://127.0.0.1:8000/health | grep -q '"db":"ok"'; then
+              break
+            fi
+            sleep 3
+          done
           NO_PROXY='' HTTP_PROXY=http://127.0.0.1:8090 ADMIN_PASSWORD="$BOOTSTRAP_ADMIN_PASSWORD" python scripts/smoke.py | tee out/smoke.txt
           python scripts/passive.py > out/zap.json
+          python -c 'import json; assert not any(a["pluginId"] == "10021" for a in json.load(open("out/zap.json"))["alerts"])'
       - name: Dependencies, secrets, image and SBOM
         if: '!cancelled()'
         run: |
@@ -76,7 +85,7 @@ jobs:
           assert image["ArtifactID"] == (root / "image-id.txt").read_text().strip()
           assert len(json.loads((root / "sbom.json").read_text())["components"]) > 0
           assert not any(r.get("Secrets") for r in json.loads((root / "secrets.json").read_text()).get("Results", []))
-          assert not any(a["pluginId"] == "10021" for a in json.loads((root / "zap.json").read_text())["alerts"])
+
           PY
           trivy version > out/trivy.txt
           docker image inspect -f '{{index .RepoDigests 0}}' postgres:16 ghcr.io/zaproxy/zaproxy:stable aquasec/trivy:0.77.0 > out/tools.txt
