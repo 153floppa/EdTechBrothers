@@ -1,0 +1,24 @@
+OK   health
+OK   no session -> 401
+OK   login admin
+OK   create tutor tutor_5881f6
+OK   create tutor tutor2_5881f6
+OK   create parent parent_5881f6
+OK   create student
+OK   payment -> balance 5000
+OK   login tutor_5881f6
+OK   login tutor2_5881f6
+OK   login parent_5881f6
+OK   tutor sees no phone/balance
+OK   tutor ledger -> 403
+OK   tutor creates lesson without price
+OK   foreign tutor report -> 404
+OK   tutor report without money
+OK   lesson list without money
+OK   parent ledger -> one charge 2000
+OK   second report -> 409
+OK   parent sees balance 3000
+OK   logout
+OK   token after logout -> 401
+OK   nosniff and no-store on all responses
+SMOKE PASSED

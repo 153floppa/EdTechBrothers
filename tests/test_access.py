@@ -8,7 +8,7 @@ def test_tutor_sees_only_own_students_without_contacts_and_money(client, school)
     assert set(r.json()[0]) == {"id", "full_name", "grade"}
 
     one = client.get(f"/students/{school['student_a']}", headers=school["tutor_a"]).json()
-    assert "parent_phone" not in one and "balance" not in one and "lesson_price" not in one
+    assert set(one) == {"id", "full_name", "grade"}
 
 
 def test_foreign_student_is_404_for_tutor_and_parent(client, school):
@@ -45,3 +45,9 @@ def test_repeated_payment_external_id_credits_once(client, school):
     assert r.status_code == 201 and r.json()["duplicate"] is True and r.json()["balance"] == 5000
     r = client.post(f"/students/{sid}/payments", headers=admin, json={"amount": 999, "external_id": "op-1"})
     assert r.status_code == 409
+    other = school["student_b"]
+    conflict = client.post(f"/students/{other}/payments", headers=admin,
+                           json={"amount": 5000, "external_id": "op-1"})
+    assert conflict.status_code == 409
+    assert client.get(f"/students/{other}/ledger", headers=admin).json()["entries"] == []
+    assert client.get(f"/students/{sid}", headers=admin).json()["balance"] == 5000

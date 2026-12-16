@@ -1,0 +1,63 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.1.1, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.12.16/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/EdTechBrothers/EdTechBrothers
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 42 items
+
+tests/test_access.py::test_tutor_sees_only_own_students_without_contacts_and_money PASSED [  2%]
+tests/test_access.py::test_foreign_student_is_404_for_tutor_and_parent PASSED [  4%]
+tests/test_access.py::test_parent_sees_balance_but_not_phone PASSED      [  7%]
+tests/test_access.py::test_tutor_has_no_access_to_ledger_and_payments PASSED [  9%]
+tests/test_access.py::test_admin_sees_everything PASSED                  [ 11%]
+tests/test_access.py::test_repeated_payment_external_id_credits_once PASSED [ 14%]
+tests/test_auth_api.py::test_health PASSED                               [ 16%]
+tests/test_auth_api.py::test_protected_endpoint_requires_session PASSED  [ 19%]
+tests/test_auth_api.py::test_login_me_logout_revokes_token PASSED        [ 21%]
+tests/test_auth_api.py::test_expired_session_rejected PASSED             [ 23%]
+tests/test_auth_api.py::test_deactivated_user_session_rejected PASSED    [ 26%]
+tests/test_auth_api.py::test_db_stores_only_token_digest_and_password_hash PASSED [ 28%]
+tests/test_auth_api.py::test_failed_login_same_answer_for_unknown_and_wrong_password PASSED [ 30%]
+tests/test_auth_api.py::test_only_admin_creates_users_and_never_admins PASSED [ 33%]
+tests/test_auth_api.py::test_response_headers_and_redacted_internal_error PASSED [ 35%]
+tests/test_input.py::test_valid_body_parsed PASSED                       [ 38%]
+tests/test_input.py::test_rejected_bodies[{"amount": 100, "amount": -500, "external_id": "x"}-400] PASSED [ 40%]
+tests/test_input.py::test_rejected_bodies[{"amount": 100, "external_id": "x", "student_id": "y"}-422] PASSED [ 42%]
+tests/test_input.py::test_rejected_bodies[{"Amount": 100, "external_id": "x"}-422] PASSED [ 45%]
+tests/test_input.py::test_rejected_bodies[{"amount": "100", "external_id": "x"}-422] PASSED [ 47%]
+tests/test_input.py::test_rejected_bodies[{"amount": 100.5, "external_id": "x"}-422] PASSED [ 50%]
+tests/test_input.py::test_rejected_bodies[{"amount": NaN, "external_id": "x"}-400] PASSED [ 52%]
+tests/test_input.py::test_rejected_bodies[{"amount": 100, "external_id": "x"} {}-400] PASSED [ 54%]
+tests/test_input.py::test_rejected_bodies[[1, 2]-422] PASSED             [ 57%]
+tests/test_input.py::test_rejected_bodies[{"amount": 100, "external_id": "\xff"}-400] PASSED [ 59%]
+tests/test_input.py::test_rejected_bodies[-400] PASSED                   [ 61%]
+tests/test_input.py::test_validation_error_does_not_echo_values PASSED   [ 64%]
+tests/test_input.py::test_api_rejects_wrong_content_type_and_oversized_body PASSED [ 66%]
+tests/test_input.py::test_login_with_extra_role_field_rejected PASSED    [ 69%]
+tests/test_lessons.py::test_report_charges_once_and_parent_sees_it PASSED [ 71%]
+tests/test_lessons.py::test_excused_absence_is_not_charged PASSED        [ 73%]
+tests/test_lessons.py::test_parallel_reports_charge_once PASSED          [ 76%]
+tests/test_lessons.py::test_cannot_report_future_lesson PASSED           [ 78%]
+tests/test_lessons.py::test_foreign_tutor_cannot_report_or_create PASSED [ 80%]
+tests/test_lessons.py::test_only_tutor_reports[admin] PASSED             [ 83%]
+tests/test_lessons.py::test_only_tutor_reports[parent_a] PASSED          [ 85%]
+tests/test_lessons.py::test_ledger_is_append_only_in_db[update ledger_entries set amount = 1000000] PASSED [ 88%]
+tests/test_lessons.py::test_ledger_is_append_only_in_db[delete from ledger_entries] PASSED [ 90%]
+tests/test_lessons.py::test_tutor_lesson_contract_and_parent_ledger PASSED [ 92%]
+tests/test_security.py::test_password_hash_is_argon2id_and_verifies PASSED [ 95%]
+tests/test_security.py::test_verify_tolerates_garbage_hash PASSED        [ 97%]
+tests/test_security.py::test_session_tokens_are_random_and_only_digest_is_stored PASSED [100%]
+
+=============================== warnings summary ===============================
+../../../../../opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10
+  /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+../../../../../opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 42 passed, 2 warnings in 14.75s ========================

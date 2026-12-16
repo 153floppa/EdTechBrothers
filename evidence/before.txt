@@ -1,0 +1,43 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.13.2, pytest-9.1.1, pluggy-1.7.0 -- <checkout>/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: <checkout>
+configfile: pytest.ini
+plugins: anyio-4.16.0
+collecting ... collected 7 items
+
+tests/test_access.py::test_tutor_sees_only_own_students_without_contacts_and_money PASSED [ 14%]
+tests/test_access.py::test_foreign_student_is_404_for_tutor_and_parent PASSED [ 28%]
+tests/test_access.py::test_parent_sees_balance_but_not_phone PASSED      [ 42%]
+tests/test_access.py::test_tutor_has_no_access_to_ledger_and_payments PASSED [ 57%]
+tests/test_access.py::test_admin_sees_everything PASSED                  [ 71%]
+tests/test_access.py::test_repeated_payment_external_id_credits_once PASSED [ 85%]
+tests/test_lessons.py::test_tutor_lesson_contract_and_parent_ledger FAILED [100%]
+
+=================================== FAILURES ===================================
+_________________ test_tutor_lesson_contract_and_parent_ledger _________________
+tests/test_lessons.py:121: in test_tutor_lesson_contract_and_parent_ledger
+    assert {
+E   AssertionError: assert {'create': {'...status', ...}} == {'create': {'...ent_id', ...}}
+E     
+E     Differing items:
+E     {'report': {'charged', 'lesson'}} != {'report': {'lesson'}}
+E     {'nested': {'duration_min', 'id', 'price_snapshot', 'reported_at', 'starts_at', 'status', ...}} != {'nested': {'duration_min', 'id', 'reported_at', 'starts_at', 'status', 'student_id', ...}}
+E     {'create': {'duration_min', 'id', 'price_snapshot', 'reported_at', 'starts_at', 'status', ...}} != {'create': {'duration_min', 'id', 'reported_at', 'starts_at', 'status', 'student_id', ...}}
+E     {'list': {'duration_min', 'id', 'price_snapshot', 'reported_at', 'starts_at', 'status', ...}} != {'list': {'duration_min', 'id', 'reported_at', 'starts_at', 'status', 'student_id', ...}}
+E     ...
+E     
+E     ...Full output truncated (37 lines hidden), use '-vv' to show
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/telemetry/_api.py:10
+  <checkout>/.venv/lib/python3.13/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  <checkout>/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_lessons.py::test_tutor_lesson_contract_and_parent_ledger - ...
+=================== 1 failed, 6 passed, 2 warnings in 2.11s ====================

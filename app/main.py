@@ -29,6 +29,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="CheckBalance", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 
+    @app.middleware("http")
+    async def response_headers(request: Request, call_next):
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
     @app.exception_handler(RequestValidationError)
     async def validation_error(_request: Request, exc: RequestValidationError) -> JSONResponse:
         # Без отражения введённых значений в ответе.
@@ -39,7 +46,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def unexpected_error(_request: Request, exc: Exception) -> JSONResponse:
         # Подробности — только в серверный лог; клиент не получает трассировку и SQL.
         log.exception("unhandled error: %s", type(exc).__name__)
-        return JSONResponse(status_code=500, content={"detail": "internal error"})
+        return JSONResponse(status_code=500, content={"detail": "internal error"},
+                            headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "no-store"})
 
     @app.get("/health")
     def health() -> dict:

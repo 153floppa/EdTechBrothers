@@ -1,0 +1,92 @@
+{
+  "version": "2.17.1",
+  "paths": [
+    "/auth",
+    "/auth/login",
+    "/auth/logout",
+    "/health",
+    "/lessons",
+    "/lessons/b6c7d847-1d89-442e-be86-e65c452bc66e",
+    "/lessons/b6c7d847-1d89-442e-be86-e65c452bc66e/report",
+    "/me",
+    "/students",
+    "/students/0a4d386f-f2d7-4978-bd8d-1b6b47641ebb",
+    "/students/0a4d386f-f2d7-4978-bd8d-1b6b47641ebb/ledger",
+    "/students/0a4d386f-f2d7-4978-bd8d-1b6b47641ebb/payments",
+    "/users"
+  ],
+  "alerts": [
+    {
+      "pluginId": "10111",
+      "name": "Authentication Request Identified",
+      "risk": "Informational",
+      "confidence": "Low",
+      "method": "POST",
+      "path": "/users"
+    },
+    {
+      "pluginId": "10111",
+      "name": "Authentication Request Identified",
+      "risk": "Informational",
+      "confidence": "High",
+      "method": "POST",
+      "path": "/auth/login"
+    },
+    {
+      "pluginId": "10112",
+      "name": "Session Management Response Identified",
+      "risk": "Informational",
+      "confidence": "Medium",
+      "method": "POST",
+      "path": "/auth/login"
+    },
+    {
+      "pluginId": "10112",
+      "name": "Session Management Response Identified",
+      "risk": "Informational",
+      "confidence": "High",
+      "method": "POST",
+      "path": "/auth/login"
+    },
+    {
+      "pluginId": "10111",
+      "name": "Authentication Request Identified",
+      "risk": "Informational",
+      "confidence": "Low",
+      "method": "POST",
+      "path": "/users"
+    },
+    {
+      "pluginId": "10111",
+      "name": "Authentication Request Identified",
+      "risk": "Informational",
+      "confidence": "Low",
+      "method": "POST",
+      "path": "/users"
+    },
+    {
+      "pluginId": "10111",
+      "name": "Authentication Request Identified",
+      "risk": "Informational",
+      "confidence": "High",
+      "method": "POST",
+      "path": "/auth/login"
+    },
+    {
+      "pluginId": "10111",
+      "name": "Authentication Request Identified",
+      "risk": "Informational",
+      "confidence": "High",
+      "method": "POST",
+      "path": "/auth/login"
+    },
+    {
+      "pluginId": "10111",
+      "name": "Authentication Request Identified",
+      "risk": "Informational",
+      "confidence": "High",
+      "method": "POST",
+      "path": "/auth/login"
+    }
+  ]
+}

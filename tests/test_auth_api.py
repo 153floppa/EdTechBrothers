@@ -71,3 +71,21 @@ def test_only_admin_creates_users_and_never_admins(client, db, admin):
     assert client.post("/users", headers=admin, json=body).status_code == 409
     escalate = {**body, "login": "evil", "role": "admin"}
     assert client.post("/users", headers=admin, json=escalate).status_code == 422
+
+
+def test_response_headers_and_redacted_internal_error(client, monkeypatch):
+    from fastapi.testclient import TestClient
+    from app import main
+
+    def unavailable():
+        raise RuntimeError("synthetic-private-marker")
+
+    monkeypatch.setattr(main, "tx", unavailable)
+    with_error = TestClient(client.app, raise_server_exceptions=False)
+    error = with_error.get("/health")
+    assert error.status_code == 500 and error.json() == {"detail": "internal error"}
+    denied = client.get("/me")
+    assert denied.status_code == 401
+    for response in [error, denied]:
+        assert response.headers["X-Content-Type-Options"] == "nosniff"
+        assert response.headers["Cache-Control"] == "no-store"
