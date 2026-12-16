@@ -35,7 +35,7 @@ jobs:
           docker compose exec -T api python -m app.cli create-admin --login admin
           curl -fsS --retry 10 --retry-connrefused http://127.0.0.1:8000/health
           docker compose exec -T api python -V > out/python.txt
-          docker compose exec -T api python -m pip freeze > out/runtime.txt
+          docker compose exec -T api python -c 'from importlib.metadata import distributions; print("\n".join(sorted(d.name+"=="+d.version for d in distributions())))' > out/runtime.txt
           docker compose exec -T db postgres --version > out/postgres.txt
       - name: PostgreSQL tests
         run: |
@@ -60,7 +60,7 @@ jobs:
           image=$(cat out/image-id.txt)
           docker save "$image" -o "$RUNNER_TEMP/api.tar"
           mkdir "$RUNNER_TEMP/src"
-          git archive HEAD -- app scripts tests migrations requirements.txt requirements-dev.txt .github Dockerfile compose.yaml .env.example | tar x -C "$RUNNER_TEMP/src"
+          git archive HEAD -- app scripts tests migrations requirements.txt requirements-dev.txt constraints.txt .github Dockerfile compose.yaml .env.example | tar x -C "$RUNNER_TEMP/src"
           trivy() {
             docker run --rm -v "$RUNNER_TEMP/src:/src:ro" -v "$RUNNER_TEMP/api.tar:/api.tar:ro" -v trivy-cache:/root/.cache/ aquasec/trivy:0.77.0 "$@"
           }
@@ -68,6 +68,16 @@ jobs:
           trivy image --input /api.tar --format cyclonedx > out/sbom.json
           trivy fs --scanners vuln --format json /src > out/sca.json
           trivy image --input /api.tar --scanners vuln --format json > out/image.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("out")
+          image = json.loads((root / "image.json").read_text())
+          assert image["ArtifactID"] == (root / "image-id.txt").read_text().strip()
+          assert len(json.loads((root / "sbom.json").read_text())["components"]) > 0
+          assert not any(r.get("Secrets") for r in json.loads((root / "secrets.json").read_text()).get("Results", []))
+          assert not any(a["pluginId"] == "10021" for a in json.loads((root / "zap.json").read_text())["alerts"])
+          PY
           trivy version > out/trivy.txt
           docker image inspect -f '{{index .RepoDigests 0}}' postgres:16 ghcr.io/zaproxy/zaproxy:stable aquasec/trivy:0.77.0 > out/tools.txt
       - uses: actions/upload-artifact@v4
