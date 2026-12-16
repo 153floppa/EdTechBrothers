@@ -1,0 +1,172 @@
+{
+  "version": "2.17.1",
+  "paths": [
+    "/auth",
+    "/auth/login",
+    "/auth/logout",
+    "/health",
+    "/lessons",
+    "/lessons/2bae42ef-6a02-4a5b-b0ad-a466f6ef2c9a",
+    "/lessons/2bae42ef-6a02-4a5b-b0ad-a466f6ef2c9a/report",
+    "/me",
+    "/students",
+    "/students/e26a6765-a358-4ede-bdba-8fb98a9ec2e6",
+    "/students/e26a6765-a358-4ede-bdba-8fb98a9ec2e6/ledger",
+    "/students/e26a6765-a358-4ede-bdba-8fb98a9ec2e6/payments",
+    "/users"
+  ],
+  "alerts": [
+    {
+      "pluginId": "10021",
+      "name": "X-Content-Type-Options Header Missing",
+      "risk": "Low",
+      "confidence": "Medium",
+      "method": "GET",
+      "path": "/health"
+    },
+    {
+      "pluginId": "10111",
+      "name": "Authentication Request Identified",
+      "risk": "Informational",
+      "confidence": "High",
+      "method": "POST",
+      "path": "/auth/login"
+    },
+    {
+      "pluginId": "10111",
+      "name": "Authentication Request Identified",
+      "risk": "Informational",
+      "confidence": "Low",
+      "method": "POST",
+      "path": "/users"
+    },
+    {
+      "pluginId": "10112",
+      "name": "Session Management Response Identified",
+      "risk": "Informational",
+      "confidence": "Medium",
+      "method": "POST",
+      "path": "/auth/login"
+    },
+    {
+      "pluginId": "10112",
+      "name": "Session Management Response Identified",
+      "risk": "Informational",
+      "confidence": "High",
+      "method": "POST",
+      "path": "/auth/login"
+    },
+    {
+      "pluginId": "10021",
+      "name": "X-Content-Type-Options Header Missing",
+      "risk": "Low",
+      "confidence": "Medium",
+      "method": "POST",
+      "path": "/auth/login"
+    },
+    {
+      "pluginId": "10021",
+      "name": "X-Content-Type-Options Header Missing",
+      "risk": "Low",
+      "confidence": "Medium",
+      "method": "POST",
+      "path": "/users"
+    },
+    {
+      "pluginId": "10111",
+      "name": "Authentication Request Identified",
+      "risk": "Informational",
+      "confidence": "Low",
+      "method": "POST",
+      "path": "/users"
+    },
+    {
+      "pluginId": "10111",
+      "name": "Authentication Request Identified",
+      "risk": "Informational",
+      "confidence": "Low",
+      "method": "POST",
+      "path": "/users"
+    },
+    {
+      "pluginId": "10021",
+      "name": "X-Content-Type-Options Header Missing",
+      "risk": "Low",
+      "confidence": "Medium",
+      "method": "POST",
+      "path": "/students/e26a6765-a358-4ede-bdba-8fb98a9ec2e6/payments"
+    },
+    {
+      "pluginId": "10021",
+      "name": "X-Content-Type-Options Header Missing",
+      "risk": "Low",
+      "confidence": "Medium",
+      "method": "POST",
+      "path": "/students"
+    },
+    {
+      "pluginId": "10111",
+      "name": "Authentication Request Identified",
+      "risk": "Informational",
+      "confidence": "High",
+      "method": "POST",
+      "path": "/auth/login"
+    },
+    {
+      "pluginId": "10111",
+      "name": "Authentication Request Identified",
+      "risk": "Informational",
+      "confidence": "High",
+      "method": "POST",
+      "path": "/auth/login"
+    },
+    {
+      "pluginId": "10111",
+      "name": "Authentication Request Identified",
+      "risk": "Informational",
+      "confidence": "High",
+      "method": "POST",
+      "path": "/auth/login"
+    },
+    {
+      "pluginId": "10021",
+      "name": "X-Content-Type-Options Header Missing",
+      "risk": "Low",
+      "confidence": "Medium",
+      "method": "GET",
+      "path": "/students/e26a6765-a358-4ede-bdba-8fb98a9ec2e6"
+    },
+    {
+      "pluginId": "10021",
+      "name": "X-Content-Type-Options Header Missing",
+      "risk": "Low",
+      "confidence": "Medium",
+      "method": "POST",
+      "path": "/lessons"
+    },
+    {
+      "pluginId": "10021",
+      "name": "X-Content-Type-Options Header Missing",
+      "risk": "Low",
+      "confidence": "Medium",
+      "method": "POST",
+      "path": "/lessons/2bae42ef-6a02-4a5b-b0ad-a466f6ef2c9a/report"
+    },
+    {
+      "pluginId": "10021",
+      "name": "X-Content-Type-Options Header Missing",
+      "risk": "Low",
+      "confidence": "Medium",
+      "method": "GET",
+      "path": "/lessons"
+    },
+    {
+      "pluginId": "10021",
+      "name": "X-Content-Type-Options Header Missing",
+      "risk": "Low",
+      "confidence": "Medium",
+      "method": "GET",
+      "path": "/students/e26a6765-a358-4ede-bdba-8fb98a9ec2e6/ledger"
+    }
+  ]
+}
